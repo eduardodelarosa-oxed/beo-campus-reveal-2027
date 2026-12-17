@@ -199,6 +199,8 @@ svg{display:block}
 .mk{z-index:2}.mk:not(.ok)::before{content:"";position:absolute;left:50%;top:55%;width:180%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,225,77,.75),rgba(255,225,77,0));animation:glow 1.2s ease-in-out infinite;z-index:-1}
 @keyframes glow{50%{opacity:.35;transform:translate(-50%,-50%) scale(.8)}}
 .mk.ok svg{animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
+.plq{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;padding:6px 9px 5px;font-family:Ps;font-size:clamp(8px,2.5vw,13px);line-height:1;color:var(--ink);white-space:nowrap;z-index:3;pointer-events:none}
+.plq .pi{width:1.35em;height:1.35em;flex:none}
 .mk{position:absolute;width:10%;transform:translate(-50%,-100%);pointer-events:none;animation:mkb 1s ease-in-out infinite;filter:drop-shadow(3px 3px 0 rgba(27,34,87,.35))}
 .mk.ok{animation:none;width:9%}
 @keyframes mkb{50%{transform:translate(-50%,calc(-100% - 8px))}}
@@ -577,7 +579,7 @@ function buildWorld(){const m=$('wmap');m.querySelectorAll('.isl,.mk,.fog').forE
   b.style.left=(h[0]/1080*100)+'%';b.style.top=(h[1]/1350*100)+'%';b.style.width=((h[2]-h[0])/1080*100)+'%';b.style.height=((h[3]-h[1])/1350*100)+'%';b.onclick=()=>pickIsland(p);m.appendChild(b);
   const mk=document.createElement('div');const ok=unlocked.has(p.id);mk.className='mk'+(ok?' ok':'');const pt=MARK[p.id];mk.style.left=(pt[0]/1080*100)+'%';mk.style.top=(pt[1]/1350*100)+'%';
   const fresh=justUnlocked===p.id;mk.innerHTML=(ok&&!fresh?ICON.check:ICON.lockbadge)+(ok&&!fresh?`<span class="tip pxbox">${p.campus}</span>`:'');if(fresh)mk.className='mk';mk.id='mk-'+p.id;m.appendChild(mk)});
- m.appendChild(hero)}
+ addPlaques(m);m.appendChild(hero)}
 function fitMaps(){document.querySelectorAll('.scene.on .mapin').forEach(m=>{const b=m.parentElement.getBoundingClientRect();const w=Math.max(10,Math.min(b.width,b.height*1080/1350));m.style.width=w+'px';m.style.height=(w*1350/1080)+'px'})}
 addEventListener('resize',fitMaps);
 function enterWorld(){fitMaps();buildWorld();hud();const n=unlocked.size;placeHero(...NODES[heroNode]);hero.classList.add('idle');herospr.innerHTML=ICON.hero1;
@@ -656,11 +658,13 @@ function flyLoop(now){if(!G||cur!=='fly')return;const dt=Math.min(.033,(now-G.la
  requestAnimationFrame(flyLoop)}
 
 /* ---------- final map ---------- */
+const PLQ={beo:[790,975],masters:[330,745],olympiad:[690,455]};
+function addPlaques(box){box.querySelectorAll('.plq').forEach(e=>e.remove());PROGRAMMES.forEach(p=>{const q=PLQ[p.id];const d=document.createElement('div');d.className='plq pxbox';d.style.left=(q[0]/1080*100)+'%';d.style.top=(q[1]/1350*100)+'%';d.innerHTML=`<span class="pi">${ICON[p.icon]}</span>${p.name}`;box.appendChild(d)})}
 const SPOTS=[{x:770,y:740},{x:300,y:470},{x:700,y:230}]; // building centres (BEO, Masters, Olympiad)
-function enterFinal(){fitMaps();const ov=$('mapov');ov.innerHTML='';document.querySelectorAll('.mpin').forEach(e=>e.remove());$('fntitle').classList.remove('in');$('fnbtm').classList.remove('in');
+function enterFinal(){fitMaps();addPlaques($('mapin'));const ov=$('mapov');ov.innerHTML='';document.querySelectorAll('.mpin').forEach(e=>e.remove());$('fntitle').classList.remove('in');$('fnbtm').classList.remove('in');
  setTimeout(()=>{$('fntitle').classList.add('in');sfx('fanfare',.9);rain(160)},200);
  const box=$('mapin');
- PROGRAMMES.forEach((p,i)=>{const s=SPOTS[i];const d=document.createElement('div');d.className='mpin';d.style.left=(s.x/1080*100)+'%';d.style.top=((s.y-150)/1350*100)+'%';d.innerHTML=`<span class="lab pxbox">${p.campus}</span>${ICON.pin}`;box.appendChild(d);setTimeout(()=>{d.classList.add('in');sfx('blip',.5)},900+i*650)});
+ [...box.querySelectorAll('.plq')].forEach((d,i)=>{const p=PROGRAMMES[i];d.innerHTML=`<span class="pi">${ICON[p.icon]}</span><span style="display:flex;flex-direction:column;gap:5px"><span>${p.name}</span><span style="font-family:Jy;font-size:1.45em;color:#3A4488">${p.campus}</span></span>`;d.style.transform='translate(-50%,-50%) scale(0)';d.style.transition='transform .5s cubic-bezier(.3,1.8,.5,1)';setTimeout(()=>{d.style.transform='translate(-50%,-50%) scale(1)';sfx('blip',.5)},900+i*650)});
  // plane flying along the route
  const pts=[[306,1169],[770,800],[320,520],[700,260],[1180,-100]];let path=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];path+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}
  ov.innerHTML=`<path id="route" d="${path}" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="22 18" stroke-linecap="square" opacity=".0"/><g id="mplane">${ICON.plane.replace('<svg','<svg x="-60" y="-32" width="120" height="64"')}</g>`;
