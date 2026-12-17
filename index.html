@@ -90,7 +90,7 @@ svg{display:block}
 .hud .stars .off{filter:grayscale(1) brightness(1.35);opacity:.55}
 .hud .stars .pop{animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
 @keyframes pop{0%{transform:scale(.2)}100%{transform:none}}
-.hudlogo{width:96px}
+.hudlogo{width:96px;filter:drop-shadow(1px 1px 0 rgba(27,34,87,.9)) drop-shadow(-1px -1px 0 rgba(27,34,87,.6))}
 /* ---------- select ---------- */
 #select .col{justify-content:flex-start}
 #select .selmid{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:22vh}
@@ -169,7 +169,7 @@ svg{display:block}
 .rvbtns.in{opacity:1;pointer-events:auto}
 .link{font-size:23px;color:#fff;text-shadow:2px 2px 0 var(--navy);padding:6px}
 /* ---------- final map (styles) ---------- */
-#final{background:linear-gradient(180deg,#2F7BE6 0%,#3C88EC 40%,#63B3FD 100%)}
+
 #final .col{padding-top:calc(env(safe-area-inset-top) + 14px);justify-content:flex-start;gap:0}
 #fntitle{font-size:clamp(20px,6.2vw,34px);opacity:0}
 #fntitle.in{opacity:1;animation:big .6s cubic-bezier(.3,1.7,.5,1) forwards}
@@ -188,7 +188,7 @@ svg{display:block}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,40px);opacity:0;z-index:70;padding:10px 18px 8px;font-size:22px;transition:.3s}
 #toast.in{opacity:1;transform:translate(-50%,0)}
 /* ---------- world map hub ---------- */
-#world{background:linear-gradient(180deg,#2F7BE6 0%,#3C88EC 40%,#63B3FD 100%)}
+#world,#final{background:linear-gradient(180deg,#78BDE8 0%,#A9D8F0 34%,#7DBB57 66%,#3E7A3A 100%)}
 #world .col{padding-top:calc(env(safe-area-inset-top) + 14px);justify-content:flex-start}
 #wtitle{font-size:clamp(17px,5.2vw,28px);margin-top:1.6vh}
 #world .mapbox{margin-top:1.4vh}
@@ -203,7 +203,7 @@ svg{display:block}
 .mk.ok{animation:none;width:9%}
 @keyframes mkb{50%{transform:translate(-50%,calc(-100% - 8px))}}
 .mk .tip{position:absolute;left:50%;bottom:108%;transform:translateX(-50%);white-space:nowrap;padding:5px 8px 3px;font-size:clamp(13px,3.6vw,18px);color:var(--ink)}
-.hero{position:absolute;width:9%;transform:translate(-50%,-94%);pointer-events:none;z-index:3}
+.hero{position:absolute;width:7%;transform:translate(-50%,-94%);pointer-events:none;z-index:3}
 .hero .spr{transform-origin:50% 100%}
 .hero .spr.flip{transform:scaleX(-1)}
 .hero .sh{position:absolute;left:12%;right:12%;bottom:-4%;height:12%;background:rgba(27,34,87,.3);border-radius:50%;z-index:-1}
@@ -560,13 +560,13 @@ $('nextbtn').onclick=()=>{sfx('coin');const left=PROGRAMMES.filter(q=>!unlocked.
 
 
 /* ---------- world map hub ---------- */
-const NODES={S:[660,1210],O:[360,1072],M:[780,705],B:[360,420]};
-const EDGES={S:['O'],O:['S','M'],M:['O','B'],B:['M']};
-const VIA={'S-O':[[560,1150],[450,1110]],'O-M':[[305,840],[315,785],[375,735],[465,705]],'M-B':[[725,520],[675,445],[600,400],[520,410]]};
+const NODES={S:[306,1169],B:[656,869],M:[425,612],O:[638,338]};
+const EDGES={S:['B'],B:['S','M'],M:['B','O'],O:['M']};
+const VIA={'S-B':[[406,1125],[490,1071],[419,1000],[550,931]],'B-M':[[516,756],[500,656]],'M-O':[[604,512],[656,479],[534,412],[569,375]]};
 const PNODE={beo:'B',masters:'M',olympiad:'O'};
-const MARK={beo:[300,252],masters:[805,420],olympiad:[300,885]};
-const HIT={beo:[60,160,590,585],masters:[460,415,1055,860],olympiad:[100,835,670,1205]};
-const FOG={beo:[60,160,590,585],masters:[460,415,1055,860],olympiad:[100,835,670,1205]};
+const MARK={beo:[720,690],masters:[330,445],olympiad:[660,170]};
+const HIT={beo:[560,620,1020,990],masters:[30,330,640,770],olympiad:[355,110,1000,470]};
+const FOG={beo:[525,585,1055,1015],masters:[0,300,665,790],olympiad:[325,90,1025,490]};
 let justUnlocked=null;
 let heroNode='S',walking=false,heroFrame=0;
 const hero=$('hero'),herospr=$('herospr');herospr.innerHTML=ICON.hero1;
@@ -656,13 +656,13 @@ function flyLoop(now){if(!G||cur!=='fly')return;const dt=Math.min(.033,(now-G.la
  requestAnimationFrame(flyLoop)}
 
 /* ---------- final map ---------- */
-const SPOTS=[{x:300,y:330},{x:800,y:600},{x:390,y:960}]; // island centres in map pixels (BEO, Masters, Olympiad)
+const SPOTS=[{x:770,y:740},{x:300,y:470},{x:700,y:230}]; // building centres (BEO, Masters, Olympiad)
 function enterFinal(){fitMaps();const ov=$('mapov');ov.innerHTML='';document.querySelectorAll('.mpin').forEach(e=>e.remove());$('fntitle').classList.remove('in');$('fnbtm').classList.remove('in');
  setTimeout(()=>{$('fntitle').classList.add('in');sfx('fanfare',.9);rain(160)},200);
  const box=$('mapin');
  PROGRAMMES.forEach((p,i)=>{const s=SPOTS[i];const d=document.createElement('div');d.className='mpin';d.style.left=(s.x/1080*100)+'%';d.style.top=((s.y-150)/1350*100)+'%';d.innerHTML=`<span class="lab pxbox">${p.campus}</span>${ICON.pin}`;box.appendChild(d);setTimeout(()=>{d.classList.add('in');sfx('blip',.5)},900+i*650)});
  // plane flying along the route
- const pts=[[-80,160],[330,250],[800,520],[420,880],[1180,1240]];const path=`M${pts[0]} C${150},${120} ${250},${250} ${pts[1]} S ${760},${380} ${pts[2]} S ${560},${780} ${pts[3]} S ${900},${1150} ${pts[4]}`;
+ const pts=[[306,1169],[770,800],[320,520],[700,260],[1180,-100]];let path=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];path+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}
  ov.innerHTML=`<path id="route" d="${path}" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="22 18" stroke-linecap="square" opacity=".0"/><g id="mplane">${ICON.plane.replace('<svg','<svg x="-60" y="-32" width="120" height="64"')}</g>`;
  const route=document.getElementById('route'),L=route.getTotalLength(),pl=document.getElementById('mplane');let t0=null;
  function fly(now){if(!t0)t0=now;const p=Math.min(1,(now-t0)/4200);const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;const a=route.getPointAtLength(e*L),b=route.getPointAtLength(Math.min(L,e*L+2));
