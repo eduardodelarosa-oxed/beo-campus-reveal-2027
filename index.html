@@ -193,12 +193,17 @@ svg{display:block}
 #wtitle{font-size:clamp(17px,5.2vw,28px);margin-top:1.6vh}
 #world .mapbox{margin-top:1.4vh}
 #whint{font-size:clamp(20px,5.8vw,26px);color:#fff;text-shadow:2px 2px 0 var(--navy);margin-top:1.4vh;min-height:1.2em;text-align:center}
-.isl{position:absolute;border-radius:40%;cursor:pointer}
+.isl{position:absolute;border-radius:40%;cursor:pointer;z-index:4}
+.mapin img.fog{position:absolute;height:auto;object-fit:fill;pointer-events:none;z-index:1;transition:opacity 1.4s ease,filter 1.4s ease}
+.mapin img.fog.gone{opacity:0;filter:brightness(2.2)}
+.mk{z-index:2}.mk:not(.ok)::before{content:"";position:absolute;left:50%;top:55%;width:180%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,225,77,.75),rgba(255,225,77,0));animation:glow 1.2s ease-in-out infinite;z-index:-1}
+@keyframes glow{50%{opacity:.35;transform:translate(-50%,-50%) scale(.8)}}
+.mk.ok svg{animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
 .mk{position:absolute;width:10%;transform:translate(-50%,-100%);pointer-events:none;animation:mkb 1s ease-in-out infinite;filter:drop-shadow(3px 3px 0 rgba(27,34,87,.35))}
 .mk.ok{animation:none;width:9%}
 @keyframes mkb{50%{transform:translate(-50%,calc(-100% - 8px))}}
 .mk .tip{position:absolute;left:50%;bottom:108%;transform:translateX(-50%);white-space:nowrap;padding:5px 8px 3px;font-size:clamp(13px,3.6vw,18px);color:var(--ink)}
-.hero{position:absolute;width:7.4%;transform:translate(-50%,-94%);pointer-events:none;z-index:3}
+.hero{position:absolute;width:9%;transform:translate(-50%,-94%);pointer-events:none;z-index:3}
 .hero .spr{transform-origin:50% 100%}
 .hero .spr.flip{transform:scaleX(-1)}
 .hero .sh{position:absolute;left:12%;right:12%;bottom:-4%;height:12%;background:rgba(27,34,87,.3);border-radius:50%;z-index:-1}
@@ -535,7 +540,7 @@ function breakLock(cx,cy,r){sfx('unlock');vib([30,40,80]);flash();quake();$('ray
 
 /* ---------- reveal ---------- */
 let pixTimer=null;
-function enterReveal(){const p=active;const first=!unlocked.has(p.id);unlocked.add(p.id);save();
+function enterReveal(){const p=active;const first=!unlocked.has(p.id);if(first)justUnlocked=p.id;unlocked.add(p.id);save();
  const idx=PROGRAMMES.indexOf(p),n=unlocked.size;
  $('rvtitle').classList.remove('in');$('win').classList.remove('in');$('pin').classList.remove('in');$('rvprog').classList.remove('in');$('rvbtns').classList.remove('in');
  $('wname').textContent=p.name+' 2027 campus';$('pinname').textContent='';
@@ -561,18 +566,24 @@ const VIA={'S-O':[[560,1120],[420,1080]],'O-M':[[340,880],[470,725]],'M-B':[[735
 const PNODE={beo:'B',masters:'M',olympiad:'O'};
 const MARK={beo:[350,215],masters:[805,400],olympiad:[390,845]};
 const HIT={beo:[60,150,560,520],masters:[480,380,1040,820],olympiad:[110,800,640,1180]};
+const FOG={beo:[40,140,600,560],masters:[470,380,1065,850],olympiad:[100,780,690,1210]};
+let justUnlocked=null;
 let heroNode='S',walking=false,heroFrame=0;
 const hero=$('hero'),herospr=$('herospr');herospr.innerHTML=ICON.hero1;
 function placeHero(x,y){hero.style.left=(x/1080*100)+'%';hero.style.top=(y/1350*100)+'%'}
-function buildWorld(){const m=$('wmap');m.querySelectorAll('.isl,.mk').forEach(e=>e.remove());
- PROGRAMMES.forEach(p=>{const h=HIT[p.id];const b=document.createElement('button');b.className='isl';b.setAttribute('aria-label',p.name+' campus');
+function buildWorld(){const m=$('wmap');m.querySelectorAll('.isl,.mk,.fog').forEach(e=>e.remove());
+ PROGRAMMES.forEach(p=>{const fb=FOG[p.id];if(!unlocked.has(p.id)||justUnlocked===p.id){const fg=document.createElement('img');fg.className='fog';fg.id='fog-'+p.id;fg.src='fog-'+p.id+'.png';fg.alt='';fg.style.left=(fb[0]/1080*100)+'%';fg.style.top=(fb[1]/1350*100)+'%';fg.style.width=((fb[2]-fb[0])/1080*100)+'%';m.appendChild(fg)}
+  const h=HIT[p.id];const b=document.createElement('button');b.className='isl';b.setAttribute('aria-label',p.name+' campus');
   b.style.left=(h[0]/1080*100)+'%';b.style.top=(h[1]/1350*100)+'%';b.style.width=((h[2]-h[0])/1080*100)+'%';b.style.height=((h[3]-h[1])/1350*100)+'%';b.onclick=()=>pickIsland(p);m.appendChild(b);
   const mk=document.createElement('div');const ok=unlocked.has(p.id);mk.className='mk'+(ok?' ok':'');const pt=MARK[p.id];mk.style.left=(pt[0]/1080*100)+'%';mk.style.top=(pt[1]/1350*100)+'%';
-  mk.innerHTML=(ok?ICON.check:ICON.lockbadge)+(ok?`<span class="tip pxbox">${p.campus}</span>`:'');m.appendChild(mk)});
+  const fresh=justUnlocked===p.id;mk.innerHTML=(ok&&!fresh?ICON.check:ICON.lockbadge)+(ok&&!fresh?`<span class="tip pxbox">${p.campus}</span>`:'');if(fresh)mk.className='mk';mk.id='mk-'+p.id;m.appendChild(mk)});
  m.appendChild(hero)}
 function fitMaps(){document.querySelectorAll('.scene.on .mapin').forEach(m=>{const b=m.parentElement.getBoundingClientRect();const w=Math.max(10,Math.min(b.width,b.height*1080/1350));m.style.width=w+'px';m.style.height=(w*1350/1080)+'px'})}
 addEventListener('resize',fitMaps);
 function enterWorld(){fitMaps();buildWorld();hud();const n=unlocked.size;placeHero(...NODES[heroNode]);hero.classList.add('idle');herospr.innerHTML=ICON.hero1;
+ if(justUnlocked){const id=justUnlocked;justUnlocked=null;setTimeout(()=>{const fg=$('fog-'+id),mk=$('mk-'+id);if(fg){fg.classList.add('gone');const r=fg.getBoundingClientRect();sfx('unlock',.8);vib([20,30,60]);burst(r.left+r.width/2,r.top+r.height*.45,60,{spark:true,cols:['#FFE68A','#fff','#F8C305'],speed:9,size:14,g:.04,life:60});burst(r.left+r.width/2,r.top+r.height*.45,40,{speed:8,size:9})}
+  if(mk){const p=PROGRAMMES.find(q=>q.id===id);mk.className='mk ok';mk.innerHTML=ICON.check+`<span class="tip pxbox">${p.campus}</span>`}
+  setTimeout(()=>fg&&fg.remove(),1500)},650)}
  $('wtitle').textContent=n?'Pick your next campus':'Tap a campus';
  $('whint').textContent=n?`${n} of 3 unlocked. Keep exploring!`:'Your explorer is ready. Pick a destination!'}
 function pathTo(goal){const prev={[heroNode]:null},q=[heroNode];while(q.length){const n=q.shift();if(n===goal)break;for(const m of EDGES[n])if(!(m in prev)){prev[m]=n;q.push(m)}}
