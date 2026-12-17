@@ -560,13 +560,13 @@ $('nextbtn').onclick=()=>{sfx('coin');const left=PROGRAMMES.filter(q=>!unlocked.
 
 
 /* ---------- world map hub ---------- */
-const NODES={S:[700,1195],O:[290,1025],M:[820,690],B:[360,410]};
+const NODES={S:[660,1210],O:[360,1072],M:[780,705],B:[360,420]};
 const EDGES={S:['O'],O:['S','M'],M:['O','B'],B:['M']};
-const VIA={'S-O':[[560,1120],[420,1080]],'O-M':[[340,880],[470,725]],'M-B':[[735,480],[575,380]]};
+const VIA={'S-O':[[560,1150],[450,1110]],'O-M':[[305,840],[315,785],[375,735],[465,705]],'M-B':[[725,520],[675,445],[600,400],[520,410]]};
 const PNODE={beo:'B',masters:'M',olympiad:'O'};
-const MARK={beo:[350,215],masters:[805,400],olympiad:[390,845]};
-const HIT={beo:[60,150,560,520],masters:[480,380,1040,820],olympiad:[110,800,640,1180]};
-const FOG={beo:[40,140,600,560],masters:[470,380,1065,850],olympiad:[100,780,690,1210]};
+const MARK={beo:[300,252],masters:[805,420],olympiad:[300,885]};
+const HIT={beo:[60,160,590,585],masters:[460,415,1055,860],olympiad:[100,835,670,1205]};
+const FOG={beo:[60,160,590,585],masters:[460,415,1055,860],olympiad:[100,835,670,1205]};
 let justUnlocked=null;
 let heroNode='S',walking=false,heroFrame=0;
 const hero=$('hero'),herospr=$('herospr');herospr.innerHTML=ICON.hero1;
@@ -656,7 +656,7 @@ function flyLoop(now){if(!G||cur!=='fly')return;const dt=Math.min(.033,(now-G.la
  requestAnimationFrame(flyLoop)}
 
 /* ---------- final map ---------- */
-const SPOTS=[{x:330,y:330},{x:800,y:610},{x:420,y:960}]; // island centres in map pixels (BEO, Masters, Olympiad)
+const SPOTS=[{x:300,y:330},{x:800,y:600},{x:390,y:960}]; // island centres in map pixels (BEO, Masters, Olympiad)
 function enterFinal(){fitMaps();const ov=$('mapov');ov.innerHTML='';document.querySelectorAll('.mpin').forEach(e=>e.remove());$('fntitle').classList.remove('in');$('fnbtm').classList.remove('in');
  setTimeout(()=>{$('fntitle').classList.add('in');sfx('fanfare',.9);rain(160)},200);
  const box=$('mapin');
